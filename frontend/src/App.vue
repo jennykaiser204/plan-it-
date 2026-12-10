@@ -1,24 +1,21 @@
 <script setup>
+import { ref } from 'vue'
 import EventList from './components/EventList.vue'
+import DayView from './components/DayView.vue'
 import WeekView from './components/WeekView.vue'
+
+const ansicht = ref('woche')
 </script>
 
 <template>
   <main class="planer">
-    <section class="kalenderbereich" aria-label="Wochenansicht">
-      <WeekView class="kalender" />
+    <section class="kalenderbereich" :aria-label="ansicht === 'tag' ? 'Tagesansicht' : 'Wochenansicht'">
+      <DayView v-if="ansicht === 'tag'" class="kalender" @wechseln="ansicht = $event" />
+      <WeekView v-else class="kalender" @wechseln="ansicht = $event" />
     </section>
     <EventList class="veranstaltungen" />
   </main>
 </template>
-
-<!-- <script setup>
-import DayView from './components/DayView.vue'
-</script>
-
-<template>
-  <DayView />
-</template> -->
 
 <style scoped>
 .planer {

@@ -1,4 +1,7 @@
 <script setup>
+// Meldet an App.vue, dass zu einer anderen Ansicht gewechselt werden soll
+const emit = defineEmits(['wechseln'])
+
 const tage = [
   { name: 'Montag',     datum: '16.11.2026' },
   { name: 'Dienstag',   datum: '17.11.2026' },
@@ -15,7 +18,7 @@ const tage = [
 
     <div class="oberleiste">
     <nav class="ansicht"> <!-- Tages-, Wochen-, Monatsansicht-->
-      <button>Tag</button>
+      <button @click="emit('wechseln', 'tag')">Tag</button>
       <button class="aktiv">Woche</button>
       <!-- <button>Monat</button> -->
     </nav>
@@ -49,4 +52,4 @@ const tage = [
   </div>
 </template>
 
-<style src="./WeekView.css"></style>
+<style scoped src="./WeekView.css"></style>

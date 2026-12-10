@@ -1,4 +1,6 @@
 <script setup>
+// Meldet an App.vue, dass zu einer anderen Ansicht gewechselt werden soll
+const emit = defineEmits(['wechseln'])
 </script>
 <template>
   <div class="tagesansicht">
@@ -6,7 +8,7 @@
     <div class="oberleiste">
     <nav class="ansicht"> <!-- Tages-, Wochen-, Monatsansicht-->
       <button class="aktiv">Tag</button>
-      <button>Woche</button>
+      <button @click="emit('wechseln', 'woche')">Woche</button>
      <!-- <button>Monat</button> -->
     </nav>
       <button class="plus-button">+</button>
@@ -84,4 +86,4 @@
   </div>
 </template>
 
-<style src="./DayView.css"></style>
+<style scoped src="./DayView.css"></style>
