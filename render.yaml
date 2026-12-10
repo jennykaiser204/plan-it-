@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: plan-it-htw-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1/events
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: https://plan-it-htw-frontend.onrender.com
+
+  - type: web
+    name: plan-it-htw-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: plan-it-htw-backend
+          envVarKey: RENDER_EXTERNAL_URL

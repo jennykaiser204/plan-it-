@@ -15,6 +15,7 @@ public class EventController {
         this.eventService = eventService;
     }
 
+    @CrossOrigin(origins = "${app.cors.allowed-origins}")
     @GetMapping("/events")
     public ResponseEntity<List<EventDTO>> getAllEvents() {
 
