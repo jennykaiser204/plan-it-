@@ -1,10 +1,10 @@
-<script setup>
+<!-- <script setup>
 import WeekView from './components/WeekView.vue'
 </script>
 
 <template>
   <WeekView />
-</template>
+</template> -->
 
 <!-- <script setup>
 import DayView from './components/DayView.vue'
@@ -14,7 +14,7 @@ import DayView from './components/DayView.vue'
   <DayView />
 </template> -->
 
-<!-- <script setup>
+<script setup>
 import EventList from './components/EventList.vue'
 </script>
 
@@ -24,4 +24,4 @@ import EventList from './components/EventList.vue'
     <EventList />
   </main>
 </template>
--->
+
