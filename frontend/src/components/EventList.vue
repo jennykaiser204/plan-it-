@@ -29,11 +29,11 @@ onMounted(async () => {
 
 <template>
   <section>
-    <h2>Meine Veranstaltungen</h2>
+    <h2>Anstehende Ereignisse</h2>
 
-    <p v-if="loading" role="status">Veranstaltungen werden geladen …</p>
-    <p v-else-if="loadFailed" role="alert">Veranstaltungen konnten nicht geladen werden.</p>
-    <p v-else-if="events.length === 0">Keine Veranstaltungen vorhanden.</p>
+    <p v-if="loading" role="status">Ereignisse werden geladen …</p>
+    <p v-else-if="loadFailed" role="alert">Ereignisse konnten nicht geladen werden.</p>
+    <p v-else-if="events.length === 0">Keine anstehenden Ereignisse.</p>
     <ul v-else>
       <li v-for="(event, index) in events" :key="event.id ?? `event-${index}`">
         <h3>{{ event.title }}</h3>
