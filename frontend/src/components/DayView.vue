@@ -1,6 +1,26 @@
 <script setup>
-// Meldet an App.vue, dass zu einer anderen Ansicht gewechselt werden soll
-const emit = defineEmits(['wechseln'])
+import { computed } from 'vue'
+import EreignisBlock from './EreignisBlock.vue'
+import { ereignisseAm } from '../utils/kalender.js'
+
+// Bekommt von App.vue die Liste aller Ereignisse
+const props = defineProps({
+  ereignisse: { type: Array, default: () => [] },
+  ausgewaehltId: { type: Number, default: null },   // welches Ereignis ist gerade angeklickt?
+  angezeigterTag: { type: Date, required: true },   // welcher Tag wird angezeigt? (kommt von App.vue)
+})
+
+// Meldet an App.vue: Ansicht wechseln / neues Ereignis / Ereignis angeklickt / blättern
+const emit = defineEmits(['wechseln', 'neu', 'auswaehlen', 'blaettern'])
+
+// Überschrift: "Donnerstag" + "10. Dezember 2026" – computed, weil sich der Tag beim Blättern ändert
+const wochentag = computed(() => props.angezeigterTag.toLocaleDateString('de-DE', { weekday: 'long' }))
+const datum = computed(() =>
+  props.angezeigterTag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
+)
+
+// Alle Ereignisse des angezeigten Tages – wird neu berechnet, wenn ein Ereignis dazukommt oder man blättert
+const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.angezeigterTag))
 </script>
 <template>
   <div class="tagesansicht">
@@ -11,13 +31,32 @@ const emit = defineEmits(['wechseln'])
       <button @click="emit('wechseln', 'woche')">Woche</button>
      <!-- <button>Monat</button> -->
     </nav>
-      <button class="plus-button">+</button>
+      <div class="aktionen">
+        <button class="pfeil-button" aria-label="Vorheriger Tag" @click="emit('blaettern', -1)">‹</button>
+        <button class="pfeil-button" aria-label="Nächster Tag" @click="emit('blaettern', 1)">›</button>
+        <button class="plus-button" aria-label="Neues Ereignis" @click="emit('neu')">+</button>
+      </div>
     </div>
 
     <header class="kopfzeile">
-      <h1 class="wochentag">Mittwoch</h1>
-      <p class="datum">18. November 2026</p>
+      <h1 class="wochentag">{{ wochentag }}</h1>
+      <p class="datum">{{ datum }}</p>
     </header>
+
+    <!-- Ganztägige Termine (nur sichtbar, wenn es heute welche gibt) -->
+    <div v-if="tagesEreignisse.ganztaegig.length" class="ganztaegig-zeile">
+      <span class="ganztaegig-label">ganztägig</span>
+      <div class="ganztaegig-zelle">
+        <EreignisBlock
+          v-for="ereignis in tagesEreignisse.ganztaegig"
+          :key="ereignis.id"
+          :ereignis="ereignis"
+          :ausgewaehlt="ereignis.id === ausgewaehltId"
+          ganztaegig
+          @auswaehlen="emit('auswaehlen', $event)"
+        />
+      </div>
+    </div>
 
     <div class="scrollbereich">
       <div class="raster">
@@ -75,10 +114,18 @@ const emit = defineEmits(['wechseln'])
           <div class="stundenzeile"></div>
 
 
-          <div class="termin">
-            <p class="termin-titel">Webtechnologien</p>
-            <p class="termin-info">09:45 · A 029</p>
-          </div>
+          <!-- Ereignisse mit Uhrzeit, an ihrer Uhrzeit platziert -->
+          <EreignisBlock
+            v-for="eintrag in tagesEreignisse.zeitlich"
+            :key="eintrag.ereignis.id"
+            :ereignis="eintrag.ereignis"
+            :start="eintrag.start"
+            :ende="eintrag.ende"
+            :spalte="eintrag.spalte"
+            :spalten="eintrag.spalten"
+            :ausgewaehlt="eintrag.ereignis.id === ausgewaehltId"
+            @auswaehlen="emit('auswaehlen', $event)"
+          />
         </div>
       </div>
     </div>

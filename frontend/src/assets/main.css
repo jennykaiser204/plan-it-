@@ -12,3 +12,31 @@ body {
     color: var(--text);
     background: var(--hintergrund);
 }
+
+/* ------------------------------------------------------------
+   Farben je Ereignistyp (Fläche / Streifen / Schrift)
+   Global, weil EreignisBlock und EreignisDetails sie beide benutzen
+   ------------------------------------------------------------ */
+.typ-termin {
+    --flaeche: #e6e0f8;     /* Lila */
+    --streifen: #9b7fd4;
+    --schrift: #4b3080;
+}
+
+.typ-deadline {
+    --flaeche: #ffe5cc;     /* Pfirsich */
+    --streifen: #f4a261;
+    --schrift: #8a4b14;
+}
+
+.typ-klausur {
+    --flaeche: #ffd0dc;     /* Rosa */
+    --streifen: #e8799f;
+    --schrift: #8a2c50;
+}
+
+.typ-veranstaltung {
+    --flaeche: #d4f1e4;     /* Mint */
+    --streifen: #5cc49a;
+    --schrift: #1f6b4b;
+}

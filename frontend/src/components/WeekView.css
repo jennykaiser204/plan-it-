@@ -2,13 +2,21 @@
     position: relative;
 }
 
-.plus-button {
+/* Gruppe oben rechts: ‹  ›  + */
+.aktionen {
     /* Position: oben rechts in der Oberleiste */
     position: absolute;
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
 
+    display: flex;            /* die drei Buttons nebeneinander */
+    gap: 6px;
+}
+
+/* Pfeile und Plus sehen gleich aus */
+.pfeil-button,
+.plus-button {
     /* Form: Viereck mit runden Ecken */
     width: 34px;
     height: 34px;
@@ -26,6 +34,7 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+.pfeil-button:hover,
 .plus-button:hover {
     background: #fff0f5;
 }
@@ -119,4 +128,42 @@
     height: 60px;
     border-top: 1px solid var(--linie);
     box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------
+   Heutiger Tag in der Tageszeile hervorheben
+   ------------------------------------------------------------ */
+.tag-kopf.heute .tag-name,
+.tag-kopf.heute .tag-datum {
+    color: #e8799f;
+}
+
+
+/* ------------------------------------------------------------
+   Zeile für ganztägige Termine (zwischen Tageszeile und Raster)
+   ------------------------------------------------------------ */
+.ganztaegig-zeile {
+    display: flex;
+    border-bottom: 1px solid var(--linie);
+}
+
+.ganztaegig-label {
+    width: 60px;              /* so breit wie .ecke und .zeitspalte */
+    flex-shrink: 0;
+    align-self: center;
+    padding-right: 8px;
+    box-sizing: border-box;
+    text-align: right;
+    font-size: 11px;
+    color: var(--text-grau);
+}
+
+.ganztaegig-zelle {
+    flex: 1;                  /* so breit wie eine .tagesspalte */
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 2px;
+    border-left: 1px solid var(--linie);
 }

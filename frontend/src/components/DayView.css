@@ -2,13 +2,21 @@
     position: relative;
 }
 
-.plus-button {
+/* Gruppe oben rechts: ‹  ›  + */
+.aktionen {
     /* Position: oben rechts in der Oberleiste */
     position: absolute;
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
 
+    display: flex;            /* die drei Buttons nebeneinander */
+    gap: 6px;
+}
+
+/* Pfeile und Plus sehen gleich aus */
+.pfeil-button,
+.plus-button {
     /* Form: Viereck mit runden Ecken */
     width: 34px;
     height: 34px;
@@ -26,6 +34,7 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+.pfeil-button:hover,
 .plus-button:hover {
     background: #fff0f5;
 }
@@ -100,7 +109,7 @@
 
 .tagesspalte {
     flex: 1;                  /* restliche Breite */
-    position: relative;       /* Bezugspunkt für .termin */
+    position: relative;       /* Bezugspunkt für die Ereignisse */
     border-left: 1px solid var(--linie);
 }
 
@@ -110,30 +119,31 @@
     box-sizing: border-box;   /* Linie zählt zur Höhe dazu, sonst verrutscht alles */
 }
 
-.termin {
-    position: absolute;       /* liegt über den Linien */
-    left: 4px;
-    right: 4px;
-    top: 585px;               /* 9:45 Uhr  = 9,75 Std × 60px */
-    height: 90px;             /* 1,5 Std   = 1,5 × 60px */
+/* ------------------------------------------------------------
+   Zeile für ganztägige Termine (zwischen Kopfzeile und Raster)
+   ------------------------------------------------------------ */
+.ganztaegig-zeile {
+    display: flex;
+    border-bottom: 1px solid var(--linie);
+}
 
-    padding: 4px 8px;
+.ganztaegig-label {
+    width: 60px;              /* so breit wie .zeitspalte */
+    flex-shrink: 0;
+    align-self: center;
+    padding-right: 8px;
     box-sizing: border-box;
-    background: #bfecd6;      /* hellgrün */
-    border-left: 3px solid #4aa184;  /* kräftiger grüner Streifen */
-    border-radius: 6px;
-    overflow: hidden;         /* Text, der nicht passt, wird abgeschnitten */
+    text-align: right;
+    font-size: 11px;
+    color: var(--text-grau);
 }
 
-.termin-titel {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: #4aa184;
-}
-
-.termin-info {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #4aa184;
+.ganztaegig-zelle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;   /* mehrere ganztägige Termine untereinander */
+    gap: 2px;
+    padding: 4px;
+    border-left: 1px solid var(--linie);
 }
