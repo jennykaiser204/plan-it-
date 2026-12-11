@@ -7,16 +7,15 @@ app:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/plan_it
+    url: jdbc:postgresql://localhost:5432/plan-it
     username: test
     password: testicles
     driver-class-name: org.postgresql.Driver
   jpa:
     properties:
       hibernate:
+        auto_quote_keyword: true
 
-        jdbc:
-          time_zone: UTC
     show-sql: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
