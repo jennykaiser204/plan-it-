@@ -2,18 +2,30 @@ services:
   - type: web
     name: plan-it-htw-backend
     runtime: docker
+    branch: main
     plan: free
     region: frankfurt
     healthCheckPath: /api/v1/events
     envVars:
       - key: SPRING_PROFILES_ACTIVE
-        value: render
+        value: default
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_SQL_INIT_MODE
+        value: always
+      - key: SPRING_SQL_INIT_DATA_LOCATIONS
+        value: file:/app/seed.sql
       - key: APP_CORS_ALLOWED_ORIGINS
         value: https://plan-it-htw-frontend.onrender.com
 
   - type: web
     name: plan-it-htw-frontend
     runtime: static
+    branch: main
     rootDir: frontend
     buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: ./dist

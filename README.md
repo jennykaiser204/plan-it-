@@ -17,3 +17,18 @@ $env:SPRING_PROFILES_ACTIVE = 'render'
 ```
 
 Starte in einem zweiten Terminal `npm ci` und `npm run dev` im Ordner `frontend`. Das Frontend verwendet lokal standardmäßig `http://localhost:8080`.
+
+### PostgreSQL auf Render
+
+Backend und Frontend werden aus `main` gebaut. Beim Backend werden
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` und
+`SPRING_DATASOURCE_PASSWORD` im Render-Dashboard gesetzt. Die JDBC-URL verwendet
+den internen Host der Render-Datenbank. `SPRING_PROFILES_ACTIVE=default` aktiviert
+die Datenbankanbindung.
+
+Das Docker-Image enthält `database/seed.sql`. Die Render-Konfiguration spielt die
+Datei beim Start ein und ergänzt nur fehlende Kalendertermine. Bestehende Einträge
+werden anhand von Titel, Modul, Beginn und Abgabefrist erkannt.
+
+Für die lokale PostgreSQL-Datenbank in Postgres.app startet das Backend auf macOS mit
+`SPRING_PROFILES_ACTIVE=default bash gradlew bootRun` im Projektordner.
