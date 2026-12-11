@@ -1,60 +1,55 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import { zeitAlsText } from '../utils/kalender.js'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
-const events = ref([])
-const loading = ref(true)
-const loadFailed = ref(false)
-
-onMounted(async () => {
-  try {
-    const response = await fetch(`${apiBaseUrl}/api/v1/events`)
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`)
-    }
-
-    const data = await response.json()
-    if (!Array.isArray(data)) {
-      throw new Error('Das Backend hat keine Veranstaltungsliste zurückgegeben.')
-    }
-
-    events.value = data
-  } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
-  }
+const props = defineProps({
+  events: { type: Array, default: () => [] },
+  loading: { type: Boolean, default: false },
+  loadFailed: { type: Boolean, default: false },
 })
+const emit = defineEmits(['erneut-laden', 'auswaehlen'])
+const sortierteEreignisse = computed(() => [...props.events].sort((a, b) =>
+  (a.start || a.deadline || '').localeCompare(b.start || b.deadline || ''),
+))
 </script>
 
 <template>
   <section>
-    <h2>Anstehende Ereignisse</h2>
-
+    <h2>Veranstaltungen</h2>
     <p v-if="loading" role="status">Ereignisse werden geladen …</p>
-    <p v-else-if="loadFailed" role="alert">Ereignisse konnten nicht geladen werden.</p>
-    <p v-else-if="events.length === 0">Keine anstehenden Ereignisse.</p>
+    <div v-else-if="loadFailed" role="alert">
+      <p>Die Veranstaltungsliste konnte nicht geladen werden.</p>
+      <button @click="emit('erneut-laden')">Erneut versuchen</button>
+    </div>
+    <p v-else-if="events.length === 0">Keine Veranstaltungen vorhanden.</p>
     <ul v-else>
-      <li v-for="(event, index) in events" :key="event.id ?? `event-${index}`">
-        <h3>{{ event.title }}</h3>
-        <p>Modul: {{ event.module }}</p>
-        <p v-if="event.room">Raum: {{ event.room }}</p>
+      <li v-for="event in sortierteEreignisse" :key="event.id">
+        <button class="eintrag" @click="emit('auswaehlen', event)">
+          <strong>{{ event.title }}</strong>
+          <span>{{ event.module }}</span>
+          <span>{{ event.deadline ? 'Abgabe bis ' : '' }}{{ zeitAlsText(event.start || event.deadline) }}</span>
+          <span v-if="event.room">Raum {{ event.room }}</span>
+        </button>
       </li>
     </ul>
   </section>
 </template>
 
 <style scoped>
-ul {
+ul { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.eintrag {
   display: grid;
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-li {
+  gap: 0.4rem;
+  width: 100%;
   padding: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid #dcb4c2;
   border-radius: 8px;
+  background: rgb(255 255 255 / 45%);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.eintrag:hover { background: white; }
+span { font-size: 0.9rem; }
 </style>
