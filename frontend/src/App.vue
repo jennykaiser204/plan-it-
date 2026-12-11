@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import EventList from './components/EventList.vue'
 import DayView from './components/DayView.vue'
 import WeekView from './components/WeekView.vue'
@@ -18,8 +18,30 @@ function blaettern(anzahlTage) {
   angezeigterTag.value = plusTage(angezeigterTag.value, anzahlTage)
 }
 
-// Alle Ereignisse, die angelegt wurden (vorerst nur im Browser – nach Neuladen leer)
+// Kalender und Liste verwenden dieselben vom Backend geladenen Ereignisse.
 const ereignisse = ref([])
+const loading = ref(true)
+const loadFailed = ref(false)
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
+
+async function ereignisseLaden() {
+  loading.value = true
+  loadFailed.value = false
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/v1/events`)
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const data = await response.json()
+    if (!Array.isArray(data)) throw new Error('Ungültige Veranstaltungsliste')
+    ereignisse.value = data
+    naechsteId = Math.max(0, ...data.map((event) => Number(event.id) || 0)) + 1
+  } catch {
+    loadFailed.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(ereignisseLaden)
 
 // Ist das Formular gerade offen?
 const formularOffen = ref(false)
@@ -41,6 +63,7 @@ let naechsteId = 1
 
 // + geklickt: leeres Formular öffnen
 function neuesEreignis() {
+  if (loading.value || loadFailed.value) return
   inBearbeitung.value = null
   formularOffen.value = true
 }
@@ -102,7 +125,15 @@ function ereignisSpeichern(daten) {
       @schliessen="ausgewaehltId = null"
       @bearbeiten="ereignisBearbeiten"
     />
-    <EventList v-else class="veranstaltungen" />
+    <EventList
+      v-else
+      class="veranstaltungen"
+      :events="ereignisse"
+      :loading="loading"
+      :load-failed="loadFailed"
+      @erneut-laden="ereignisseLaden"
+      @auswaehlen="ausgewaehltId = $event.id"
+    />
 
     <!-- Formular: neues Ereignis oder bearbeiten (je nachdem, ob es eine Vorlage gibt) -->
     <EreignisFormular
