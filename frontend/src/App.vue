@@ -5,6 +5,7 @@ import DayView from './components/DayView.vue'
 import WeekView from './components/WeekView.vue'
 import EreignisFormular from './components/EreignisFormular.vue'
 import EreignisDetails from './components/EreignisDetails.vue'
+import { ereignisseLaden } from './utils/ereignisApi.js'
 import { datumAlsText, plusTage } from './utils/kalender.js'
 
 const ansicht = ref('woche')
@@ -22,18 +23,12 @@ function blaettern(anzahlTage) {
 const ereignisse = ref([])
 const loading = ref(true)
 const loadFailed = ref(false)
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
 
-async function ereignisseLaden() {
+async function listeLaden() {
   loading.value = true
   loadFailed.value = false
   try {
-    const response = await fetch(`${apiBaseUrl}/api/v1/events`)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const data = await response.json()
-    if (!Array.isArray(data)) throw new Error('Ungültige Veranstaltungsliste')
-    ereignisse.value = data
-    naechsteId = Math.max(0, ...data.map((event) => Number(event.id) || 0)) + 1
+    ereignisse.value = await ereignisseLaden()
   } catch {
     loadFailed.value = true
   } finally {
@@ -41,7 +36,7 @@ async function ereignisseLaden() {
   }
 }
 
-onMounted(ereignisseLaden)
+onMounted(listeLaden)
 
 // Ist das Formular gerade offen?
 const formularOffen = ref(false)
@@ -58,9 +53,6 @@ const ausgewaehltesEreignis = computed(() =>
   ereignisse.value.find((ereignis) => ereignis.id === ausgewaehltId.value) ?? null,
 )
 
-// Jedes Ereignis bekommt eine eindeutige Nummer (braucht Vue für :key)
-let naechsteId = 1
-
 // + geklickt: leeres Formular öffnen
 function neuesEreignis() {
   if (loading.value || loadFailed.value) return
@@ -74,16 +66,13 @@ function ereignisBearbeiten() {
   formularOffen.value = true
 }
 
-// Im Formular auf "Hinzufügen" bzw. "Speichern" geklickt
-function ereignisSpeichern(daten) {
-  if (inBearbeitung.value) {
-    // Bearbeiten: altes Ereignis an derselben Stelle ersetzen, Nummer bleibt gleich
-    const id = inBearbeitung.value.id
-    const stelle = ereignisse.value.findIndex((ereignis) => ereignis.id === id)
-    ereignisse.value[stelle] = { id, ...daten }
+// Nach erfolgreichem Speichern die Antwort des Backends in den Kalender übernehmen
+function ereignisUebernehmen(gespeichert) {
+  const stelle = ereignisse.value.findIndex((ereignis) => ereignis.id === gespeichert.id)
+  if (stelle === -1) {
+    ereignisse.value.push(gespeichert)
   } else {
-    // Neu: hinten an die Liste anhängen
-    ereignisse.value.push({ id: naechsteId++, ...daten })
+    ereignisse.value[stelle] = gespeichert
   }
   formularOffen.value = false
   inBearbeitung.value = null
@@ -131,7 +120,7 @@ function ereignisSpeichern(daten) {
       :events="ereignisse"
       :loading="loading"
       :load-failed="loadFailed"
-      @erneut-laden="ereignisseLaden"
+      @erneut-laden="listeLaden"
       @auswaehlen="ausgewaehltId = $event.id"
     />
 
@@ -141,7 +130,7 @@ function ereignisSpeichern(daten) {
       :vorlage="inBearbeitung"
       :start-datum="datumAlsText(angezeigterTag)"
       @schliessen="formularOffen = false"
-      @speichern="ereignisSpeichern"
+      @gespeichert="ereignisUebernehmen"
     />
   </main>
 </template>

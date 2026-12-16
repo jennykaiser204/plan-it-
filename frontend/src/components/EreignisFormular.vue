@@ -1,13 +1,15 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { ereignisSpeichern } from '../utils/ereignisApi.js'
 
 const props = defineProps({
   vorlage: { type: Object, default: null },
   startDatum: { type: String, required: true },
 })
-const emit = defineEmits(['schliessen', 'speichern'])
+const emit = defineEmits(['schliessen', 'gespeichert'])
 const dialog = ref(null)
 const fehler = ref('')
+const speichert = ref(false)
 const istAbgabe = ref(Boolean(props.vorlage?.deadline))
 const daten = reactive({
   title: props.vorlage?.title || '',
@@ -21,7 +23,8 @@ const daten = reactive({
 })
 onMounted(() => dialog.value.showModal())
 
-function speichern() {
+async function speichern() {
+  if (speichert.value) return
   fehler.value = ''
   if (!daten.title.trim()) {
     fehler.value = 'Bitte gib einen Titel ein.'
@@ -31,7 +34,7 @@ function speichern() {
     fehler.value = 'Das Ende muss nach dem Beginn liegen.'
     return
   }
-  emit('speichern', {
+  const ereignis = {
     ...daten,
     title: daten.title.trim(),
     start: istAbgabe.value ? null : daten.start,
@@ -39,15 +42,24 @@ function speichern() {
     deadline: istAbgabe.value ? daten.deadline : null,
     status: istAbgabe.value ? daten.status : null,
     room: istAbgabe.value ? null : daten.room,
-  })
+  }
+
+  speichert.value = true
+  try {
+    const gespeichert = await ereignisSpeichern(ereignis, props.vorlage?.id)
+    emit('gespeichert', gespeichert)
+  } catch {
+    fehler.value = 'Das Ereignis konnte nicht gespeichert werden. Bitte versuche es erneut.'
+  } finally {
+    speichert.value = false
+  }
 }
 </script>
 
 <template>
-  <dialog ref="dialog" @cancel.prevent="emit('schliessen')">
-    <form @submit.prevent="speichern">
+  <dialog ref="dialog" @cancel.prevent="!speichert && emit('schliessen')">
+    <form @submit.prevent="speichern" :inert="speichert">
       <h2>{{ vorlage ? 'Ereignis bearbeiten' : 'Neues Ereignis' }}</h2>
-      <p>Diese Änderungen gelten bis zum Neuladen der Seite.</p>
       <label>Titel<input v-model="daten.title" required maxlength="255" autofocus></label>
       <label>Modul<input v-model="daten.module" maxlength="255"></label>
       <label>Lehrperson<input v-model="daten.professor" maxlength="255"></label>
@@ -68,7 +80,9 @@ function speichern() {
       <p v-if="fehler" role="alert">{{ fehler }}</p>
       <div class="buttons">
         <button type="button" @click="emit('schliessen')">Abbrechen</button>
-        <button type="submit">{{ vorlage ? 'Speichern' : 'Hinzufügen' }}</button>
+        <button type="submit" :disabled="speichert">
+          {{ speichert ? 'Wird gespeichert …' : vorlage ? 'Speichern' : 'Hinzufügen' }}
+        </button>
       </div>
     </form>
   </dialog>
