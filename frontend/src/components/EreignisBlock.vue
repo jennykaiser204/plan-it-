@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { STUNDEN_HOEHE, textAlsDatum, uhrzeitAlsText } from '../utils/kalender.js'
+import { ereignisTyp } from '../utils/kalender.js'
 
 const props = defineProps({
   ereignis: { type: Object, required: true },
@@ -8,57 +8,55 @@ const props = defineProps({
   ende: { type: Number, default: 60 },
   spalte: { type: Number, default: 0 },
   spalten: { type: Number, default: 1 },
-  ganztaegig: { type: Boolean, default: false },
-  ausgewaehlt: { type: Boolean, default: false },
+  ausgewaehlt: Boolean,
+  ganztaegig: Boolean,
 })
-
 const emit = defineEmits(['auswaehlen'])
-
-const position = computed(() => {
-  if (props.ganztaegig) return {}
-  const breite = 100 / props.spalten
-  return {
-    top: `${(props.start / 60) * STUNDEN_HOEHE}px`,
-    height: `${Math.max(((props.ende - props.start) / 60) * STUNDEN_HOEHE - 2, 20)}px`,
-    left: `calc(${props.spalte * breite}% + 2px)`,
-    width: `calc(${breite}% - 4px)`,
-  }
-})
-
-const info = computed(() => {
-  const e = props.ereignis
-  if (e.typ === 'deadline') {
-    const teile = [`fällig ${uhrzeitAlsText(textAlsDatum(e.faelligAm))}`, e.modul]
-    return teile.filter(Boolean).join(' · ')
-  }
-  const teile = [uhrzeitAlsText(textAlsDatum(e.beginn)), e.raum]
-  return teile.filter(Boolean).join(' · ')
-})
-
-const symbol = computed(() => ({ deadline: '⚑ ', klausur: '✎ ' }[props.ereignis.typ] ?? ''))
-
-const istKurz = computed(() => !props.ganztaegig && props.ende - props.start < 45)
-const kurzeZeit = computed(() => {
-  const e = props.ereignis
-  return uhrzeitAlsText(textAlsDatum(e.typ === 'deadline' ? e.faelligAm : e.beginn)) + ' '
+const position = computed(() => props.ganztaegig ? {} : {
+  top: `${props.start}px`,
+  height: `${Math.max(20, props.ende - props.start)}px`,
+  left: `calc(${100 * props.spalte / props.spalten}% + 2px)`,
+  width: `calc(${100 / props.spalten}% - 4px)`,
 })
 </script>
 
 <template>
-  <div
+  <button
     class="ereignis"
-    :class="[
-      'typ-' + ereignis.typ,
-      ganztaegig ? 'in-ganztaegig-zeile' : 'im-raster',
-      { erledigt: ereignis.status === 'erledigt', ausgewaehlt },
-    ]"
+    :class="[`typ-${ereignisTyp(ereignis)}`, { ganztaegig, ausgewaehlt }]"
     :style="position"
+    :aria-pressed="ausgewaehlt"
+    :title="ereignis.title"
     @click="emit('auswaehlen', ereignis)"
-    :title="ereignis.beschreibung ? ereignis.name + ' – ' + ereignis.beschreibung : ereignis.name + ' (' + info + ')'"
   >
-    <p class="ereignis-titel">{{ symbol }}<template v-if="istKurz">{{ kurzeZeit }}</template>{{ ereignis.name }}</p>
-    <p v-if="!ganztaegig && !istKurz" class="ereignis-info">{{ info }}</p>
-  </div>
+    <strong>{{ ereignis.title }}</strong>
+    <span v-if="ereignis.deadline">bis {{ ereignis.deadline.slice(11, 16) }}</span>
+    <span v-else>{{ ereignis.start?.slice(11, 16) }}–{{ ereignis.end?.slice(11, 16) }}</span>
+    <span v-if="ereignis.room">{{ ereignis.room }}</span>
+  </button>
 </template>
 
-<style scoped src="./EreignisBlock.css"></style>
+<style scoped>
+.ereignis {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  overflow: hidden;
+  border: 0;
+  border-left: 4px solid var(--streifen);
+  border-radius: 5px;
+  background: var(--flaeche);
+  color: var(--schrift);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ganztaegig { position: relative; width: 100%; }
+.ausgewaehlt { outline: 2px solid var(--schrift); outline-offset: -2px; }
+</style>
