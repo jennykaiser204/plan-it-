@@ -40,7 +40,9 @@ export function ereignisseAm(ereignisse, datum) {
 
   for (const ereignis of ereignisse) {
     if (ereignis.deadline) {
-      if (gleicherTag(new Date(ereignis.deadline), datum)) ganztaegig.push(ereignis)
+      const frist = new Date(ereignis.deadline) // Änderung
+      const ende = frist.getHours() * 60 + frist.getMinutes() // Änderung: Frist in Minuten seit Mitternacht
+      if (gleicherTag(frist, datum)) zeitlich.push({ ereignis, start: Math.max(0, ende - 30), ende, spalte: 0, spalten: 1 }) // Änderung
       continue
     }
     if (!ereignis.start || !ereignis.end) continue
