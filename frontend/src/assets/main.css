@@ -1,4 +1,3 @@
-/* assets/main.css */
 :root {
     --text: #1d1d1f;
     --text-grau: #86868b;
@@ -11,16 +10,6 @@ body {
     font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
     color: var(--text);
     background: var(--hintergrund);
-}
-
-/* ------------------------------------------------------------
-   Farben je Ereignistyp (Fläche / Streifen / Schrift)
-   Global, weil EreignisBlock und EreignisDetails sie beide benutzen
-   ------------------------------------------------------------ */
-.typ-termin {
-    --flaeche: #e6e0f8;     /* Lila */
-    --streifen: #9b7fd4;
-    --schrift: #4b3080;
 }
 
 .typ-deadline {
