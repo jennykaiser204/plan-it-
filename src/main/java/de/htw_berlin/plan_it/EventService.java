@@ -28,6 +28,33 @@ public class EventService {
                 .toList();
     }
 
+        //neues Ereignis anlegen
+        public EventDTO createEvent(EventDTO daten) {
+            EventEntity entity = new EventEntity();
+            uebernehmen(daten, entity);
+            return toDTO(repositories.getObject().save(entity));   // save → INSERT, Datenbank vergibt die id
+        }
+
+        //Ereignis bearbeiten
+        public EventDTO updateEvent(Long id, EventDTO daten) {
+            EventRepository repository = repositories.getObject();
+            EventEntity entity = repository.findById(id).orElseThrow();   // vorhandenes Ereignis holen
+            uebernehmen(daten, entity);
+            return toDTO(repository.save(entity));                         // save → UPDATE
+        }
+
+        //Felder vom DTO ins Entity kopieren
+        private void uebernehmen(EventDTO d, EventEntity e) {
+            e.setTitle(d.getTitle());
+            e.setModule(d.getModule());
+            e.setProfessor(d.getProfessor());
+            e.setStart(d.getStart());
+            e.setEnd(d.getEnd());
+            e.setDeadline(d.getDeadline());
+            e.setRoom(d.getRoom());
+            e.setStatus(d.getStatus());
+        }
+
     private EventDTO toDTO(EventEntity entity) {
         EventDTO dto = new EventDTO();
         dto.setId(entity.getId());
