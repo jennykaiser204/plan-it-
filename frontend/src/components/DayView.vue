@@ -41,7 +41,7 @@ const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.ange
       <p class="datum">{{ datum }}</p>
     </header>
 
-    <!-- Ganztägige Termine (nur sichtbar, wenn es heute welche gibt) -->
+    <!-- prueft ob Abgaben am Tag anstehen-->
     <div v-if="tagesEreignisse.ganztaegig.length" class="ganztaegig-zeile">
       <span class="ganztaegig-label">ganztägig</span>
       <div class="ganztaegig-zelle">
