@@ -6,22 +6,21 @@ import { ereignisseAm } from '../utils/kalender.js'
 // Bekommt von App.vue die Liste aller Ereignisse
 const props = defineProps({
   ereignisse: { type: Array, default: () => [] },
-  ausgewaehltId: { type: Number, default: null },   // welches Ereignis ist gerade angeklickt?
-  angezeigterTag: { type: Date, required: true },   // welcher Tag wird angezeigt? (kommt von App.vue)
+  ausgewaehltId: { type: Number, default: null },
+  angezeigterTag: { type: Date, required: true },
 })
 
-// Meldet an App.vue: Ansicht wechseln / neues Ereignis / Ereignis angeklickt / blättern
 const emit = defineEmits(['wechseln', 'neu', 'auswaehlen', 'blaettern'])
 
-// Überschrift: "Donnerstag" + "10. Dezember 2026" – computed, weil sich der Tag beim Blättern ändert
 const wochentag = computed(() => props.angezeigterTag.toLocaleDateString('de-DE', { weekday: 'long' }))
-const datum = computed(() =>
-  props.angezeigterTag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
-)
+const datum = computed(() => props.angezeigterTag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),)
 
-// Alle Ereignisse des angezeigten Tages – wird neu berechnet, wenn ein Ereignis dazukommt oder man blättert
+//liste mit Ereignissen fuer ausgewaehlten Tag
 const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.angezeigterTag))
 </script>
+
+
+
 <template>
   <div class="tagesansicht">
 
@@ -29,7 +28,6 @@ const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.ange
     <nav class="ansicht"> <!-- Tages-, Wochen-, Monatsansicht-->
       <button class="aktiv">Tag</button>
       <button @click="emit('wechseln', 'woche')">Woche</button>
-     <!-- <button>Monat</button> -->
     </nav>
       <div class="aktionen">
         <button class="pfeil-button" aria-label="Vorheriger Tag" @click="emit('blaettern', -1)">‹</button>
@@ -61,58 +59,13 @@ const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.ange
     <div class="scrollbereich">
       <div class="raster">
         <div class="zeitspalte">
-          <div class="stunde">00:00</div>
-          <div class="stunde">01:00</div>
-          <div class="stunde">02:00</div>
-          <div class="stunde">03:00</div>
-          <div class="stunde">04:00</div>
-          <div class="stunde">05:00</div>
-          <div class="stunde">06:00</div>
-          <div class="stunde">07:00</div>
-          <div class="stunde">08:00</div>
-          <div class="stunde">09:00</div>
-          <div class="stunde">10:00</div>
-          <div class="stunde">11:00</div>
-          <div class="stunde">12:00</div>
-          <div class="stunde">13:00</div>
-          <div class="stunde">14:00</div>
-          <div class="stunde">15:00</div>
-          <div class="stunde">16:00</div>
-          <div class="stunde">17:00</div>
-          <div class="stunde">18:00</div>
-          <div class="stunde">19:00</div>
-          <div class="stunde">20:00</div>
-          <div class="stunde">21:00</div>
-          <div class="stunde">22:00</div>
-          <div class="stunde">23:00</div>
+          <div v-for="h in 24" :key="h" class="stunde">
+            {{ String(h - 1).padStart(2, '0') }}:00
+          </div>
         </div>
 
         <div class="tagesspalte">
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-          <div class="stundenzeile"></div>
-
+          <div v-for="h in 24" :key="h" class="stundenzeile"></div>
 
           <!-- Ereignisse mit Uhrzeit, an ihrer Uhrzeit platziert -->
           <EreignisBlock
@@ -133,4 +86,147 @@ const tagesEreignisse = computed(() => ereignisseAm(props.ereignisse, props.ange
   </div>
 </template>
 
-<style scoped src="./DayView.css"></style>
+<style scoped>
+.oberleiste {
+position: relative;
+}
+
+.aktionen {
+position: absolute;
+right: 20px;
+top: 50%;
+transform: translateY(-50%);
+display: flex;
+gap: 6px;
+}
+
+/* Pfeile und Plus sehen gleich aus */
+.pfeil-button,
+.plus-button {
+width: 34px;
+height: 34px;
+border: none;
+border-radius: 8px;
+background: #ffffff;
+
+/* Das Plus-Zeichen */
+color: #ffb3ca;
+font-size: 20px;
+font-weight: 600;
+line-height: 1;
+
+cursor: pointer;
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.pfeil-button:hover,
+.plus-button:hover {
+background: #fff0f5;
+}
+
+.tagesansicht {
+display: flex;
+flex-direction: column;
+height: 100vh;
+}
+
+.ansicht {
+display: flex;
+width: fit-content;
+margin: 12px auto;
+padding: 2px;
+background: #ffffff;
+border-radius: 8px;
+}
+
+.ansicht button {
+padding: 6px 24px;
+border: none;
+border-radius: 6px;
+background: transparent;
+font-size: 14px;
+cursor: pointer;
+}
+
+.ansicht button.aktiv {
+background: rgb(252 220 230);
+font-weight: 600;
+box-shadow: 0 1px 3px rgb(255 255 255);
+}
+
+.kopfzeile {
+padding: 8px 20px 12px;
+border-bottom: 1px solid var(--linie);
+}
+
+.wochentag {
+margin: 0;
+font-size: 28px;
+font-weight: 700;
+}
+
+.datum {
+margin: 4px 0 0;
+color: var(--text-grau);
+}
+
+.scrollbereich {
+flex: 1;
+overflow-y: auto;
+}
+
+.raster {
+display: flex;
+}
+
+.zeitspalte {
+width: 60px;
+flex-shrink: 0;
+}
+
+.stunde {
+height: 60px;             /* 1 Stunde = 60px */
+padding-right: 8px;
+text-align: right;
+font-size: 12px;
+color: var(--text-grau);
+}
+
+.tagesspalte {
+flex: 1;
+position: relative;
+border-left: 1px solid var(--linie);
+}
+
+.stundenzeile {
+height: 60px;
+border-top: 1px solid var(--linie);
+box-sizing: border-box;
+}
+
+.ganztaegig-zeile {
+display: flex;
+border-bottom: 1px solid var(--linie);
+}
+
+.ganztaegig-label {
+width: 60px;
+flex-shrink: 0;
+align-self: center;
+padding-right: 8px;
+box-sizing: border-box;
+text-align: right;
+font-size: 11px;
+color: var(--text-grau);
+}
+
+.ganztaegig-zelle {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;   /* mehrere ganztägige Termine untereinander */
+gap: 2px;
+padding: 4px;
+border-left: 1px solid var(--linie);
+}
+</style>
