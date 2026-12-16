@@ -4,96 +4,85 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Ein Ereignis im Kalender – eine Zeile in der Datenbank-Tabelle "ereignis".
+ * Die Felder entsprechen genau dem Datenmodell des Frontends.
+ */
 @Entity
+@Table(name = "ereignis")
 public class EventEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String title;
-    private String module;
-    private String professor;
+    // termin, deadline, klausur, veranstaltung
+    @Column(nullable = false, length = 20)
+    private String typ;
 
-    private LocalDateTime start;
+    @Column(nullable = false)
+    private String name;
 
-    private LocalDateTime end;
+    @Column(length = 2000)
+    private String beschreibung;
 
-    private LocalDateTime deadline;
+    // nur bei typ = termin
+    @Column(nullable = false)
+    private boolean ganztaegig;
 
-    //only for lecture events or exams
-    private String room;
+    // termin, klausur, veranstaltung
+    private LocalDateTime beginn;
+    private LocalDateTime ende;
 
-    //only for deadline events
-    private String status; //open, in-progess, done
+    // nur deadline (Spalte in der Datenbank: faellig_am)
+    private LocalDateTime faelligAm;
+
+    // nur deadline: offen, in-arbeit, erledigt
+    @Column(length = 20)
+    private String status;
+
+    // nie, taeglich, woechentlich, zweiwoechentlich, monatlich
+    @Column(nullable = false, length = 20)
+    private String wiederholung = "nie";
+
+    // keine, 5min, 15min, 30min, 1std, 1tag, 1woche
+    @Column(nullable = false, length = 20)
+    private String erinnerung = "keine";
+
+    private String raum;
+    private String modul;
+
+    // deadline, klausur, veranstaltung
+    private String lehrperson;
 
     public EventEntity() {}
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public String getTyp() { return typ; }
+    public String getName() { return name; }
+    public String getBeschreibung() { return beschreibung; }
+    public boolean isGanztaegig() { return ganztaegig; }
+    public LocalDateTime getBeginn() { return beginn; }
+    public LocalDateTime getEnde() { return ende; }
+    public LocalDateTime getFaelligAm() { return faelligAm; }
+    public String getStatus() { return status; }
+    public String getWiederholung() { return wiederholung; }
+    public String getErinnerung() { return erinnerung; }
+    public String getRaum() { return raum; }
+    public String getModul() { return modul; }
+    public String getLehrperson() { return lehrperson; }
 
-    public String getTitle() {
-        return title;
-    }
-
-    public String getModule() {
-        return module;
-    }
-
-    public String getProfessor() {
-        return professor;
-    }
-
-    public LocalDateTime getStart() {
-        return start;
-    }
-
-    public LocalDateTime getEnd() {
-        return end;
-    }
-
-    public LocalDateTime getDeadline() {
-        return deadline;
-    }
-
-    public String getRoom() {
-        return room;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void setModule(String module) {
-        this.module = module;
-    }
-
-    public void setProfessor(String professor) {
-        this.professor = professor;
-    }
-
-    public void setStart(LocalDateTime start) {
-        this.start = start;
-    }
-
-    public void setEnd(LocalDateTime end) {
-        this.end = end;
-    }
-
-    public void setDeadline(LocalDateTime deadline) {
-        this.deadline = deadline;
-    }
-
-    public void setRoom(String classroom) {
-        this.room = classroom;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public void setTyp(String typ) { this.typ = typ; }
+    public void setName(String name) { this.name = name; }
+    public void setBeschreibung(String beschreibung) { this.beschreibung = beschreibung; }
+    public void setGanztaegig(boolean ganztaegig) { this.ganztaegig = ganztaegig; }
+    public void setBeginn(LocalDateTime beginn) { this.beginn = beginn; }
+    public void setEnde(LocalDateTime ende) { this.ende = ende; }
+    public void setFaelligAm(LocalDateTime faelligAm) { this.faelligAm = faelligAm; }
+    public void setStatus(String status) { this.status = status; }
+    public void setWiederholung(String wiederholung) { this.wiederholung = wiederholung; }
+    public void setErinnerung(String erinnerung) { this.erinnerung = erinnerung; }
+    public void setRaum(String raum) { this.raum = raum; }
+    public void setModul(String modul) { this.modul = modul; }
+    public void setLehrperson(String lehrperson) { this.lehrperson = lehrperson; }
 }

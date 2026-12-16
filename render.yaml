@@ -19,8 +19,9 @@ services:
         value: always
       - key: SPRING_SQL_INIT_DATA_LOCATIONS
         value: file:/app/seed.sql
+      # Erlaubt dem Frontend auf Render UND dem lokalen Frontend (npm run dev), das Backend zu benutzen
       - key: APP_CORS_ALLOWED_ORIGINS
-        value: https://plan-it-htw-frontend.onrender.com
+        value: https://plan-it-htw-frontend.onrender.com,http://localhost:5173
 
   - type: web
     name: plan-it-htw-frontend

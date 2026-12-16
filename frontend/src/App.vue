@@ -6,6 +6,7 @@ import WeekView from './components/WeekView.vue'
 import EreignisFormular from './components/EreignisFormular.vue'
 import EreignisDetails from './components/EreignisDetails.vue'
 import { datumAlsText, plusTage } from './utils/kalender.js'
+import { ereignisAktualisieren, ereignisAnlegen, ereignisseLaden } from './api/ereignisse.js'
 
 const ansicht = ref('woche')
 
@@ -18,22 +19,16 @@ function blaettern(anzahlTage) {
   angezeigterTag.value = plusTage(angezeigterTag.value, anzahlTage)
 }
 
-// Kalender und Liste verwenden dieselben vom Backend geladenen Ereignisse.
+// Kalender und Liste verwenden dieselben Ereignisse aus der Datenbank (über das Backend).
 const ereignisse = ref([])
 const loading = ref(true)
 const loadFailed = ref(false)
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
 
-async function ereignisseLaden() {
+async function allesLaden() {
   loading.value = true
   loadFailed.value = false
   try {
-    const response = await fetch(`${apiBaseUrl}/api/v1/events`)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const data = await response.json()
-    if (!Array.isArray(data)) throw new Error('Ungültige Veranstaltungsliste')
-    ereignisse.value = data
-    naechsteId = Math.max(0, ...data.map((event) => Number(event.id) || 0)) + 1
+    ereignisse.value = await ereignisseLaden()
   } catch {
     loadFailed.value = true
   } finally {
@@ -41,7 +36,7 @@ async function ereignisseLaden() {
   }
 }
 
-onMounted(ereignisseLaden)
+onMounted(allesLaden)
 
 // Ist das Formular gerade offen?
 const formularOffen = ref(false)
@@ -58,35 +53,49 @@ const ausgewaehltesEreignis = computed(() =>
   ereignisse.value.find((ereignis) => ereignis.id === ausgewaehltId.value) ?? null,
 )
 
-// Jedes Ereignis bekommt eine eindeutige Nummer (braucht Vue für :key)
-let naechsteId = 1
+// Wird gerade gespeichert? Und falls das Speichern schiefging: die Fehlermeldung
+const speichert = ref(false)
+const speicherFehler = ref('')
 
 // + geklickt: leeres Formular öffnen
 function neuesEreignis() {
   if (loading.value || loadFailed.value) return
   inBearbeitung.value = null
+  speicherFehler.value = ''
   formularOffen.value = true
 }
 
 // In den Details auf "Bearbeiten" geklickt: Formular mit diesem Ereignis öffnen
 function ereignisBearbeiten() {
   inBearbeitung.value = ausgewaehltesEreignis.value
+  speicherFehler.value = ''
   formularOffen.value = true
 }
 
-// Im Formular auf "Hinzufügen" bzw. "Speichern" geklickt
-function ereignisSpeichern(daten) {
-  if (inBearbeitung.value) {
-    // Bearbeiten: altes Ereignis an derselben Stelle ersetzen, Nummer bleibt gleich
-    const id = inBearbeitung.value.id
-    const stelle = ereignisse.value.findIndex((ereignis) => ereignis.id === id)
-    ereignisse.value[stelle] = { id, ...daten }
-  } else {
-    // Neu: hinten an die Liste anhängen
-    ereignisse.value.push({ id: naechsteId++, ...daten })
+// Im Formular auf "Hinzufügen" bzw. "Speichern" geklickt: in der Datenbank speichern
+async function ereignisSpeichern(daten) {
+  speichert.value = true
+  speicherFehler.value = ''
+  try {
+    if (inBearbeitung.value) {
+      // Bearbeiten (PUT): die Antwort des Backends ersetzt das alte Ereignis an derselben Stelle
+      const id = inBearbeitung.value.id
+      const gespeichert = await ereignisAktualisieren(id, daten)
+      const stelle = ereignisse.value.findIndex((ereignis) => ereignis.id === id)
+      ereignisse.value[stelle] = gespeichert
+    } else {
+      // Neu (POST): das Backend vergibt die id, das gespeicherte Ereignis kommt in die Liste
+      const gespeichert = await ereignisAnlegen(daten)
+      ereignisse.value.push(gespeichert)
+    }
+    formularOffen.value = false
+    inBearbeitung.value = null
+  } catch {
+    // Formular bleibt offen, damit nichts verloren geht
+    speicherFehler.value = 'Speichern hat nicht geklappt. Ist das Backend erreichbar? Bitte nochmal versuchen.'
+  } finally {
+    speichert.value = false
   }
-  formularOffen.value = false
-  inBearbeitung.value = null
 }
 </script>
 
@@ -131,7 +140,7 @@ function ereignisSpeichern(daten) {
       :events="ereignisse"
       :loading="loading"
       :load-failed="loadFailed"
-      @erneut-laden="ereignisseLaden"
+      @erneut-laden="allesLaden"
       @auswaehlen="ausgewaehltId = $event.id"
     />
 
@@ -140,6 +149,8 @@ function ereignisSpeichern(daten) {
       v-if="formularOffen"
       :vorlage="inBearbeitung"
       :start-datum="datumAlsText(angezeigterTag)"
+      :speichert="speichert"
+      :server-fehler="speicherFehler"
       @schliessen="formularOffen = false"
       @speichern="ereignisSpeichern"
     />
