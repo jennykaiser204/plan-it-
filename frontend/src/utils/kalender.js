@@ -5,7 +5,7 @@ export function datumAlsText(datum) {
 }
 
 export function plusTage(datum, anzahl) {
-  const ergebnis = new Date(datum)
+  const ergebnis = new Date(datum) //macht Kopie, sonst aenderung des Originals
   ergebnis.setDate(ergebnis.getDate() + anzahl)
   return ergebnis
 }
