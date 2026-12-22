@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { zeitAlsText } from '../utils/kalender.js'
+import { zeitAlsText, gleicherTag } from '../utils/kalender.js'
 
 const props = defineProps({
   events: { type: Array, default: () => [] },
@@ -11,19 +11,30 @@ const emit = defineEmits(['erneut-laden', 'auswaehlen'])
 const sortierteEreignisse = computed(() => [...props.events].sort((a, b) =>
   (a.start || a.deadline || '').localeCompare(b.start || b.deadline || ''),
 ))
+// zeigt die Veranstaltungen an, die heute stattfinden
+const heutigeEreignisse = computed(() => {
+  const heute = new Date()
+
+  return sortierteEreignisse.value.filter((ereignis) => {
+    if (!ereignis.start) return false
+
+    return gleicherTag(new Date(ereignis.start), heute)
+  })
+})
 </script>
 
 <template>
   <section>
-    <h2>Veranstaltungen</h2>
+    <h2>Heute</h2>
     <p v-if="loading" role="status">Ereignisse werden geladen …</p>
     <div v-else-if="loadFailed" role="alert">
       <p>Die Veranstaltungsliste konnte nicht geladen werden.</p>
       <button @click="emit('erneut-laden')">Erneut versuchen</button>
     </div>
-    <p v-else-if="events.length === 0">Keine Veranstaltungen vorhanden.</p>
+    <p v-else-if="heutigeEreignisse.length === 0">
+  Heute hast du keine Veranstaltungen.</p>
     <ul v-else>
-      <li v-for="event in sortierteEreignisse" :key="event.id">
+      <li v-for="event in heutigeEreignisse" :key="event.id">
         <button class="eintrag" @click="emit('auswaehlen', event)">
           <strong>{{ event.title }}</strong>
           <span>{{ event.module }}</span>
