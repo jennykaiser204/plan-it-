@@ -21,6 +21,13 @@ const heutigeEreignisse = computed(() => {
     return gleicherTag(new Date(ereignis.start), heute)
   })
 })
+
+// zeigt alle noch nicht erledigten Aufgaben an
+const offeneAufgaben = computed(() => {
+  return sortierteEreignisse.value.filter((ereignis) => {
+    return ereignis.deadline && ereignis.status !== 'done'
+  })
+})
 </script>
 
 <template>
@@ -43,6 +50,24 @@ const heutigeEreignisse = computed(() => {
         </button>
       </li>
     </ul>
+        <!-- offene Aufgaben anzeigen -->
+    <div v-if="!loading && !loadFailed">
+      <h2>Offene Aufgaben ({{ offeneAufgaben.length }})</h2>
+
+      <p v-if="offeneAufgaben.length === 0">
+        Alle Aufgaben erledigt!
+      </p>
+
+      <ul v-else>
+        <li v-for="event in offeneAufgaben" :key="event.id">
+          <button class="eintrag" @click="emit('auswaehlen', event)">
+            <strong>{{ event.title }}</strong>
+            <span>{{ event.module }}</span>
+            <span>Abgabe bis {{ zeitAlsText(event.deadline) }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
