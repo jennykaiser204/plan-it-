@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { zeitAlsText, gleicherTag } from '../utils/kalender.js'
+import { zeitAlsText, gleicherTag ,ereignisTyp} from '../utils/kalender.js'
 
 const props = defineProps({
   events: { type: Array, default: () => [] },
@@ -42,7 +42,11 @@ const offeneAufgaben = computed(() => {
   Heute hast du keine Veranstaltungen.</p>
     <ul v-else>
       <li v-for="event in heutigeEreignisse" :key="event.id">
-        <button class="eintrag" @click="emit('auswaehlen', event)">
+        <button
+  class="eintrag"
+  :class="'typ-' + ereignisTyp(event)"
+  @click="emit('auswaehlen', event)"
+>
           <strong>{{ event.title }}</strong>
           <span>{{ event.module }}</span>
           <span>{{ event.deadline ? 'Abgabe bis ' : '' }}{{ zeitAlsText(event.start || event.deadline) }}</span>
@@ -60,7 +64,11 @@ const offeneAufgaben = computed(() => {
 
       <ul v-else>
         <li v-for="event in offeneAufgaben" :key="event.id">
-          <button class="eintrag" @click="emit('auswaehlen', event)">
+          <button
+  class="eintrag"
+  :class="'typ-' + ereignisTyp(event)"
+  @click="emit('auswaehlen', event)"
+>
             <strong>{{ event.title }}</strong>
             <span>{{ event.module }}</span>
             <span>Abgabe bis {{ zeitAlsText(event.deadline) }}</span>
@@ -72,20 +80,44 @@ const offeneAufgaben = computed(() => {
 </template>
 
 <style scoped>
-ul { display: grid; gap: 1rem; padding: 0; list-style: none; }
+/* Überschriften der Sidebar */
+h2 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #3d3035;
+  margin-top: 24px;
+  margin-bottom: 14px;
+}
+section > h2 {
+  margin-top: 4px;
+}
+
+ul { display: grid; gap: 12px; padding: 0; margin:0;list-style: none; }
+/*box shadow für weichen schatten angelegt*/
 .eintrag {
   display: grid;
-  gap: 0.4rem;
+  gap: 6px;
   width: 100%;
-  padding: 1rem;
-  border: 1px solid #dcb4c2;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 45%);
+  padding: 16px;
+  box-sizing: border-box;
+
+  background: #ffffff;
+  border: none;
+  border-left: 4px solid var(--streifen);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgb(80 40 60 / 6%);
+
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.eintrag:hover { background: white; }
+/*karte leicht anheben beim hover*/
+.eintrag:hover { transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgb(80 40 60 / 12%); 
+
+}
 span { font-size: 0.9rem; }
 </style>
